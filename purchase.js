@@ -1,4 +1,4 @@
-import {cartDraft, productKey, restoreCart, summarizeCart} from './cart.js?v=4';
+import {cartDraft, productKey, restoreCart, summarizeCart} from './cart.js?v=5';
 import {checkoutLocale} from './checkout-locales.js?v=1';
 
 const productTypes = new Map([

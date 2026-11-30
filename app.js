@@ -1,4 +1,4 @@
-import {productPrice,setupPurchase} from './purchase.js?v=15';
+import {productPrice,setupPurchase} from './purchase.js?v=16';
 import {english} from './language.js?v=29';
 import {entries,playerModels} from './catalog.js?v=17';
 import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=12';
@@ -6,7 +6,7 @@ import {setupModelBrowser} from './model-browser.js?v=17';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {modelPrices} from './model-prices.js?v=7';
 import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=18';
-import {hatPrices} from './hat-prices.js?v=1';
+import {hatPrices} from './hat-prices.js?v=2';
 import {weapons} from './weapon-catalog.js?v=7';
 import {motionDefinitions,resolveMotion,applyMotionPose,advanceMotionClock} from './motion.js?v=2';
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
@@ -107,7 +107,19 @@ const toast=text=>{$('toast').textContent=text;};
 function modelProduct(model) {
   return {...model, nameEn: model.nameEn || english(model.name), type: 'model', price: modelPrices[model.id]};
 }
-const hatProduct = entry => ({...entry, nameEn: english(entry.name), type: 'hat', price: hatPrices[entry.id]});
+const costumeGroups = [
+ {id:'costume-squirrel', name:'Костюм белки', ids:['squirrel_back','squirrel_face','squirrel_head','squirrel_pelvis']},
+ {id:'costume-pumpkin', name:'Костюм тыквы', ids:['pumpkin_head','pumpkin_back']},
+ {id:'costume-polarbear', name:'Полярный костюм', ids:['polarbear_back','polarbear_head']},
+ {id:'costume-provoke', name:'Костюм лучника', ids:['provoke_head','provoke_pelvis','provoke_back']},
+ {id:'costume-snow', name:'Костюм снеговика', ids:['snow_head','snow_back']},
+];
+const costumeFor = id => costumeGroups.find(group => group.ids.includes(id));
+function hatProduct(entry) {
+  const costume = costumeFor(entry.id);
+  const {id, name} = costume || entry;
+  return {id, name, nameEn: english(name), type: 'hat', price: hatPrices[id], partIds: costume?.ids};
+}
 const weaponProduct = entry => ({...entry, type: 'weapon', price: weaponPrice});
 const purchase = setupPurchase(() => {
   if (!sceneAvailable || !ct) return [];
@@ -140,14 +152,6 @@ function connectTelegram() {
 if (window.Telegram?.WebApp) connectTelegram();
 else $('telegram-sdk')?.addEventListener('load', connectTelegram, {once: true});
 
-const costumeGroups = [
- {name:'Костюм белки', ids:['squirrel_back','squirrel_face','squirrel_head','squirrel_pelvis']},
- {name:'Костюм тыквы', ids:['pumpkin_head','pumpkin_back']},
- {name:'Полярный костюм', ids:['polarbear_back','polarbear_head']},
- {name:'Костюм лучника', ids:['provoke_head','provoke_pelvis','provoke_back']},
- {name:'Костюм снеговика', ids:['snow_head','snow_back']},
-];
-const costumeFor = id => costumeGroups.find(group => group.ids.includes(id));
 const wearing = id => equippedParts.some(part => part.id === id);
 function outfitName(parts) {
  if (parts.length < 2) return parts[0]?.name || 'Без шапки';
@@ -186,7 +190,7 @@ function renderCatalog(){
   const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.width=256;img.height=256;img.dataset.preview='assets/previews-v2/'+e.id+'.webp';
   const name=document.createElement('span');name.className='item-name';name.textContent=e.name;
   const category=document.createElement('span');category.className='item-type';category.textContent=categories[e.category];
-  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=productPrice(hatPrices[e.id], 'hat');
+  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=(costumeFor(e.id) ? 'Комплект · ' : '') + productPrice(hatProduct(e).price, 'hat');
   if (costumeFor(e.id)) category.textContent = costumeFor(e.id).name + ' · часть комплекта';
   pick.append(img,name,category,price);pick.onclick=()=>pickLook(e);pick.onpointerenter=pick.onfocus=()=>{if(ready)prefetchModel('hats/'+e.id+'.mdl');};
   const fav=document.createElement('button');fav.className='favorite';fav.textContent=favorites.has(e.id)?'★':'☆';fav.title=favorites.has(e.id)?'Убрать из избранного':'Добавить в избранное';fav.setAttribute('aria-label',fav.title);fav.setAttribute('aria-pressed',String(favorites.has(e.id)));
@@ -255,7 +259,7 @@ function refreshPreviewPrices() {
   const prices = $('studio-prices');
   const modelPrice = modelPrices[player.id] ? productPrice(modelPrices[player.id]) : '';
   const weaponPrice = equippedWeapon ? 'Оружие · ' + weaponPriceLabel : '';
-  const hatPrice = current ? 'Шапка · ' + productPrice(hatPrices[current.id], 'hat') : '';
+  const hatPrice = current ? (costumeFor(current.id) ? 'Комплект · ' : 'Шапка · ') + productPrice(hatProduct(current).price, 'hat') : '';
   for (const [id, label] of [['model-price', modelPrice], ['weapon-price', weaponPrice], ['hat-price', hatPrice]]) {
     const badge = $(id);
     badge.textContent = label;

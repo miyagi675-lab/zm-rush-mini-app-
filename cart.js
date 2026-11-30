@@ -26,9 +26,14 @@ function indexProducts(products) {
 export function restoreCart(savedRefs, catalogProducts) {
   if (!Array.isArray(savedRefs)) return [];
   const catalog = indexProducts(catalogProducts);
+  const aliases = new Map();
+  for (const [key, product] of catalog) {
+    for (const id of product.partIds ?? []) aliases.set(product.type + ':' + id, key);
+  }
   const restored = new Map();
   for (const ref of savedRefs) {
-    const key = productKey(ref);
+    const savedKey = productKey(ref);
+    const key = aliases.get(savedKey) ?? savedKey;
     if (catalog.has(key)) restored.set(key, catalog.get(key));
   }
   return [...restored.values()];
