@@ -10,6 +10,12 @@ export const featuredPlayerModels=[
   "name": "Новогодняя ёлка",
   "nameEn": "Christmas Tree",
   "file": "players-v1/xmastree.mdl"
+ },
+ {
+  "id": "lt_winter",
+  "name": "Лейтенант Уинтер",
+  "nameEn": "Lt. Winter",
+  "file": "players-v1/lt_winter.mdl"
  }
 ];
 

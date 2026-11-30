@@ -161,7 +161,8 @@ export const modelGroups=[
    "p2_scorpion",
    "p2_squigly",
    "sugar",
-   "xmastree"
+   "xmastree",
+   "lt_winter"
   ]
  },
  {
