@@ -84,7 +84,7 @@ function localizedPrice(price, locale) {
     maximumFractionDigits: 2,
   }).format(price.amount);
   const period = words.periods[pricePeriods.indexOf(price.period)];
-  if (price.period === 'lifetime') return amount + ' · ' + period;
+  if (price.period === 'lifetime') return amount + ' · ' + period + ' ∞';
   return period ? amount + ' / ' + period : amount;
 }
 

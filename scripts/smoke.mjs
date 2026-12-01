@@ -851,12 +851,12 @@ try {
       assert(hatBadge.y + hatBadge.height <= viewControls.y, 'Hat price should clear camera controls');
       await page.locator('#tab-hats').click();
       const knight = page.locator('#items [data-id="knight"] .item-pick');
-      assert.equal(await knight.locator('.catalog-item-price').textContent(), '$600 · навсегда');
+      assert.equal(await knight.locator('.catalog-item-price').textContent(), '$600 · навсегда ∞');
       await knight.click();
       await loadOk(page);
-      await assertPurchase(page, 'Рыцарь', /^\$600 · навсегда$/);
+      await assertPurchase(page, 'Рыцарь', /^\$600 · навсегда ∞$/);
       await addToCart(page, 4);
-      assert.equal(await page.locator('#hat-price').textContent(), 'Шапка · $600 · навсегда');
+      assert.equal(await page.locator('#hat-price').textContent(), 'Шапка · $600 · навсегда ∞');
       await page.locator('#remove').click();
       await loadOk(page);
       assert.equal(await page.locator('#hat-price').isVisible(), false);

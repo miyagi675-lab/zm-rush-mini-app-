@@ -1,4 +1,4 @@
-import {cartDraft, productKey, restoreCart, summarizeCart} from './cart.js?v=5';
+import {cartDraft, productKey, restoreCart, summarizeCart} from './cart.js?v=6';
 import {checkoutLocale} from './checkout-locales.js?v=1';
 
 const productTypes = new Map([
@@ -24,7 +24,7 @@ export function productPrice(price, type) {
     maximumFractionDigits: 2,
   }).format(price.amount);
   const period = periods.get(price.period);
-  if (price.period === 'lifetime') return amount + ' · навсегда';
+  if (price.period === 'lifetime') return amount + ' · навсегда ∞';
   return period ? amount + ' / ' + period : amount;
 }
 

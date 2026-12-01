@@ -17,7 +17,7 @@ export const hatPrices = Object.freeze({
   'kot': monthly(8),
   'mau5': monthly(8),
   'mishka': monthly(8),
-  'pantera': monthly(8),
+  'pantera': {amount: 400, currency: 'USD', period: 'lifetime'},
   'pharoah': monthly(8),
   'pony': monthly(6),
   'pony_v2': monthly(6),

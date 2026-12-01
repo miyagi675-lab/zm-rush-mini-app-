@@ -1,12 +1,12 @@
-import {productPrice,setupPurchase} from './purchase.js?v=16';
+import {productPrice,setupPurchase} from './purchase.js?v=17';
 import {english} from './language.js?v=29';
 import {entries,playerModels} from './catalog.js?v=17';
 import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=12';
 import {setupModelBrowser} from './model-browser.js?v=17';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {modelPrices} from './model-prices.js?v=7';
-import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=18';
-import {hatPrices} from './hat-prices.js?v=2';
+import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=19';
+import {hatPrices} from './hat-prices.js?v=3';
 import {weapons} from './weapon-catalog.js?v=7';
 import {motionDefinitions,resolveMotion,applyMotionPose,advanceMotionClock} from './motion.js?v=2';
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
