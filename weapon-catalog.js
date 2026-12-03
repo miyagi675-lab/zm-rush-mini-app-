@@ -1,3 +1,11 @@
+// These three paint finishes use the same held-model mesh and source pose.
+const karambitHeldToGrip = [
+  -.8404256, -.1554752, -.5191458, 0,
+  -.1181652, .9874861, -.1044419, 0,
+   .5288874, -.0264307, -.8482804, 0,
+  -8.7151416, 9.1732141, 37.8156431, 1
+];
+
 export const weapons = [
   {
     "id": "ak-47-dollar",
@@ -296,11 +304,8 @@ export const weapons = [
     "id": "karambit-autotronic",
     "name": "Karambit | Autotronic",
     "category": "knife",
-    "grip": [
-      12,
-      -6.05,
-      36.95
-    ]
+    "viewTransform": karambitHeldToGrip,
+    "gripInPalm": true
   },
   {
     "id": "m4a1-golden-basilisk",
@@ -505,21 +510,15 @@ export const weapons = [
     "id": "karambit-ocassion",
     "name": "Karambit | Ocassion",
     "category": "knife",
-    "grip": [
-      9.48974,
-      -6.14636,
-      37.55193
-    ]
+    "viewTransform": karambitHeldToGrip,
+    "gripInPalm": true
   },
   {
     "id": "karambit-ruby",
     "name": "Karambit | Ruby",
     "category": "knife",
-    "grip": [
-      9.49164,
-      -6.14655,
-      37.55788
-    ]
+    "viewTransform": karambitHeldToGrip,
+    "gripInPalm": true
   },
   {
     "id": "karambit-ultraviolet",
@@ -847,7 +846,13 @@ export const weapons = [
     "id": "m4a4-howl-60106",
     "name": "M4A4 | Howl (60106)",
     "category": "rifle",
-    "sourceHand": "v_weapon.Bip01_R_Hand"
+    "viewTransform": [
+      .9776664, -.0685486, -.1986693, 0,
+      .0699428, .997551, 0, 0,
+      .1981828, -.0138955, .9800666, 0,
+      -8.847208, -8.602268, 12.5336705, 1
+    ],
+    "gripInPalm": true
   },
   {
     "id": "m-a1-hellfire-by-the-eye-of-horus",

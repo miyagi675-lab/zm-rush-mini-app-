@@ -38,7 +38,8 @@ async function validateMdl(path, packed, weapon) {
         assert(weapon.viewTransform.length === 16 && weapon.viewTransform.every(Number.isFinite), path + ': invalid fitted view transform');
       }
       if (weapon.category === 'knife') {
-        assert(weapon.grip?.length === 3 && weapon.grip.every(Number.isFinite), path + ': missing knife grip');
+        assert((weapon.grip?.length === 3 && weapon.grip.every(Number.isFinite)) ||
+          (weapon.gripInPalm === true && weapon.viewTransform), path + ': missing knife grip');
       }
       prepareWeapon(model, weapon);
       if (weapon.category === 'knife') {

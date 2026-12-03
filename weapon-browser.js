@@ -1,7 +1,7 @@
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {productPrice} from './purchase.js?v=17';
-import {weapons} from './weapon-catalog.js?v=7';
+import {weapons} from './weapon-catalog.js?v=8';
 
 const categories = {all:'Все', rifle:'Винтовки', smg:'Пистолеты-пулемёты', pistol:'Пистолеты', knife:'Ножи'};
 export const weaponPrice = Object.freeze({amount: 9, currency: 'USD', period: 'month'});

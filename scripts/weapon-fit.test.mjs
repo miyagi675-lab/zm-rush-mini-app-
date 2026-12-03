@@ -126,3 +126,91 @@ test('first-person straight knives point away from the wrist instead of across t
     }
   } finally { disposeMDL(player); }
 });
+
+test('all catalog mounts are finite; M4A4 previews point forward', async () => {
+  const player = await load('gign.mdl');
+  try {
+    for (const entry of weapons) {
+      const model = await load('weapons-v1/' + entry.id + '.mdl');
+      try {
+        prepareWeapon(model, entry);
+        const box = new Box3().setFromObject(model);
+        const size = box.getSize(new Vector3());
+        assert(size.toArray().every(Number.isFinite) && size.length() >= 3 && size.length() < 60, entry.id + ': invalid equipped bounds');
+        if (entry.id.startsWith('m4a4-')) {
+          assert(box.max.x > -box.min.x + 7, entry.id + ': rifle points back at the player');
+          assert(size.x > 2 * size.z, entry.id + ': rifle points vertically');
+        }
+        for (const name of ['aim', 'shoot', 'walk', 'crouch_idle']) {
+          const motion = resolveMotion(player.userData.sequences, name, entry);
+          applyMotionPose(player, motion, motion.duration / 2);
+          fitWeapon(model, player, 60);
+          const wrist = new Vector3().setFromMatrixPosition(player.userData.bones.get('Bip01 R Hand'));
+          const mounted = new Vector3().setFromMatrixPosition(model.matrix);
+          assert(model.matrix.elements.every(Number.isFinite) && mounted.distanceTo(wrist) < 4.5, entry.id + ': detached in ' + name);
+        }
+      } finally { disposeMDL(model); }
+    }
+  } finally { disposeMDL(player); }
+});
+
+test('Howl 60106 mounts via the receiver grip, with the muzzle ahead of the stock', async () => {
+  const entry = weapons.find(item => item.id === 'm4a4-howl-60106');
+  const model = await load('weapons-v1/' + entry.id + '.mdl');
+  try {
+    prepareWeapon(model, entry);
+    assert(model.userData.gripInPalm, 'Viewmodel mount must use the palm');
+    assert(nearestSurface(model, new Vector3()).length() < 1, 'Grip must meet the weapon');
+    const stock = center(model, 'buttstock.bmp');
+    const muzzle = center(model, 'silencer.bmp');
+    assert(stock.x < -4 && muzzle.x > 25, 'Weapon must be held muzzle-first');
+  } finally { disposeMDL(model); }
+});
+
+test('same-shape karambits use the handle rather than the ring and follow the reverse-grip reference', async () => {
+  const variants = {
+    'karambit-autotronic': ['KLINOK_1.bmp', 'KOLCO_1.bmp'],
+    'karambit-ruby': ['PART_11.bmp', 'PART_17.bmp'],
+    'karambit-ocassion': ['PART_11.bmp', 'PART_17.bmp'],
+    'karambit-blue-dreamer': ['PART_11.bmp', 'PART_21.bmp'],
+  };
+  for (const [id, [bladeName, ringName]] of Object.entries(variants)) {
+    const entry = weapons.find(item => item.id === id);
+    const model = await load('weapons-v1/' + id + '.mdl');
+    try {
+      prepareWeapon(model, entry);
+      assert(model.userData.gripInPalm, id + ': mount must use the palm');
+      assert(nearestSurface(model, new Vector3()).length() < .6, id + ': missed the handle');
+      const blade = center(model, bladeName), ring = center(model, ringName);
+      assert(blade.z < -5 && ring.z > 1 && ring.length() > 2.5, id + ': blade and ring do not match reverse grip');
+    } finally { disposeMDL(model); }
+  }
+});
+
+test('forearm-weighted hands stay centered beyond the wrist across poses', async () => {
+  const entry = weapons.find(item => item.id === 'karambit-autotronic');
+  const model = prepareWeapon(await load('weapons-v1/' + entry.id + '.mdl'), entry);
+  try {
+    for (const id of ['p2_fluorite', 'p2_ronaldmc_v2', 'p2_slayer02']) {
+      const player = await load('players-v1/' + id + '.mdl');
+      try {
+        let localCenter;
+        for (const name of ['aim', 'shoot', 'walk', 'crouch_idle']) {
+          const motion = resolveMotion(player.userData.sequences, name, entry);
+          for (const time of [0, motion.duration / 2]) {
+            applyMotionPose(player, motion, time);
+            fitWeapon(model, player, 60);
+            const bones = player.userData.bones;
+            const elbow = new Vector3().setFromMatrixPosition(bones.get('Bip01 R Forearm'));
+            const wrist = new Vector3().setFromMatrixPosition(bones.get('Bip01 R Hand'));
+            const grip = new Vector3().setFromMatrixPosition(model.matrix);
+            assert(grip.clone().sub(wrist).dot(wrist.clone().sub(elbow).normalize()) > .3, id + ': grip still at the wrist');
+            grip.applyMatrix4(bones.get('Bip01 R Forearm').clone().invert());
+            localCenter ??= grip.clone();
+            assert(grip.distanceTo(localCenter) < 1e-5, id + ': palm drifts during ' + name);
+          }
+        }
+      } finally { disposeMDL(player); }
+    }
+  } finally { disposeMDL(model); }
+});

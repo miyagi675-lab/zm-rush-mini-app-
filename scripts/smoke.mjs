@@ -51,6 +51,7 @@ const models = '#model-items .model-pick';
 const pause = '#snapshot';
 const defaultModel = /\/assets\/(?:(?:web-v2|player-motion-v1|player-fast-v1)\/)?gign\.mdl(?:\.gz)?(?:\?|$)/;
 const motionOnly = process.argv.includes('--motion-only');
+const weaponFitOnly = process.argv.includes('--weapon-fit-only');
 const telegramOnly = process.argv.includes('--telegram-only');
 const motionWidth = Number(process.argv.find(arg => arg.startsWith('--motion-width='))?.split('=')[1]);
 let browser;
@@ -440,6 +441,31 @@ async function assertMotionActions(page) {
   assert.equal(await page.evaluate(() => window.studioInvalidFloats), false);
 }
 
+async function assertWeaponFitting() {
+  const ids = ['m4a4-howl-60106', 'm4a4-howl', 'm4a4-marble-fade', 'karambit-autotronic',
+    'karambit-ruby', 'karambit-ocassion', 'default-knife-marble-fade', 'm9-bayonet-marble-fade'];
+  for (const [width, height] of [[320, 568], [390, 844], [640, 360], [1280, 900]]) {
+    const {page, context, errors, requestFailures} = await newPage(width, height);
+    try {
+      await page.goto(origin + mount + '?tab=weapons');
+      await loadOk(page);
+      for (const id of ids) {
+        const card = page.locator('[data-weapon-id="' + id + '"] .item-pick');
+        await page.locator('#weapon-search').fill(id);
+        const drawsBefore = await page.evaluate(() => window.studioDraws);
+        await card.click();
+        await loadOk(page);
+        assert.equal(await card.getAttribute('aria-pressed'), 'true', 'Cannot equip ' + id);
+        await page.locator('#viewport').scrollIntoViewIfNeeded();
+        await page.waitForFunction(count => window.studioDraws > count, drawsBefore);
+      }
+      assert.equal(await page.evaluate(() => window.studioInvalidFloats), false);
+      assert.deepEqual(errors, []);
+      assert.deepEqual(requestFailures, []);
+    } finally { await context.close(); }
+  }
+}
+
 async function assertMotionPages() {
   const widths = motionWidth > 0 ? [motionWidth] : [1280, 390];
   for (const width of widths) {
@@ -650,10 +676,14 @@ try {
   if (telegramOnly) {
     await assertTelegramBoot();
     console.log('Focused Telegram SDK browser smoke passed: pending, late, blocked and failed SDK.');
+  } else if (weaponFitOnly) {
+    await assertWeaponFitting();
+    console.log('Weapon fitting browser smoke passed.');
   } else if (motionOnly) {
     await assertMotionPages();
     console.log('Focused motion browser smoke passed.');
   } else {
+  await assertWeaponFitting();
   await assertCostumeFitting();
   await assertTelegramBoot();
   {

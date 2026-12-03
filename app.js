@@ -5,9 +5,9 @@ import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js
 import {setupModelBrowser} from './model-browser.js?v=17';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {modelPrices} from './model-prices.js?v=7';
-import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=19';
+import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=20';
 import {hatPrices} from './hat-prices.js?v=3';
-import {weapons} from './weapon-catalog.js?v=7';
+import {weapons} from './weapon-catalog.js?v=8';
 import {motionDefinitions,resolveMotion,applyMotionPose,advanceMotionClock} from './motion.js?v=2';
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
 
@@ -790,7 +790,7 @@ async function loadGraphics() {
   if (T) return;
   const [three,orbit,mdl,weapons] = await Promise.all([
     import('./vendor/three.module.js'), import('./vendor/OrbitControls.js'),
-    import('./mdl.js?v=9'), import('./weapon-fit.js?v=1'),
+    import('./mdl.js?v=9'), import('./weapon-fit.js?v=2'),
   ]);
   T = three;
   OrbitControls = orbit.OrbitControls;
