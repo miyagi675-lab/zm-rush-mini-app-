@@ -1,0 +1,5 @@
+Oiiaioooooiai Cat by Zhuier, licensed under CC BY 4.0.
+https://sketchfab.com/3d-models/oiiaioooooiai-cat-30d27bf7fb224849b76e208a6eccdb36
+https://creativecommons.org/licenses/by/4.0/
+Source GLB via Aurora Viewer: https://github.com/Aurora-Viewer/Aurora-Viewer/blob/main/NOTICE.md
+Changes by ZmRush: standing pose, simplified mesh, retargeted to GoldSrc, and adapted textures for the browser preview.

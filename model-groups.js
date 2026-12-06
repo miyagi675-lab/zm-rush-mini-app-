@@ -16,7 +16,8 @@ export const modelGroups=[
    "p_cs_dream_id5_1",
    "p2_jerry_small",
    "p2_panther_small",
-   "p2_small_gangle"
+   "p2_small_gangle",
+   "oiia_cat"
   ]
  },
  {
@@ -162,7 +163,8 @@ export const modelGroups=[
    "p2_squigly",
    "sugar",
    "xmastree",
-   "lt_winter"
+   "lt_winter",
+   "slushy_soldier"
   ]
  },
  {
@@ -224,7 +226,8 @@ export const modelGroups=[
    "p2_protogen_b3",
    "p2_ronaldmc_v2",
    "p2_skelep",
-   "p2_tlizard"
+   "p2_tlizard",
+   "oiia_cat"
   ]
  }
 ];

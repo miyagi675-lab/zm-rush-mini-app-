@@ -16,6 +16,18 @@ export const featuredPlayerModels=[
   "name": "Лейтенант Уинтер",
   "nameEn": "Lt. Winter",
   "file": "players-v1/lt_winter.mdl"
+ },
+ {
+  "id": "slushy_soldier",
+  "name": "Снеговик",
+  "nameEn": "Slushy Soldier",
+  "file": "players-v1/slushy_soldier.mdl"
+ },
+ {
+  "id": "oiia_cat",
+  "name": "Кот OIIA",
+  "nameEn": "OIIA Cat",
+  "file": "players-v1/oiia_cat.mdl"
  }
 ];
 

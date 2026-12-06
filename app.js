@@ -1,10 +1,10 @@
 import {productPrice,setupPurchase} from './purchase.js?v=17';
-import {english} from './language.js?v=29';
-import {entries,playerModels} from './catalog.js?v=17';
-import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=12';
-import {setupModelBrowser} from './model-browser.js?v=17';
+import {english} from './language.js?v=30';
+import {entries,playerModels} from './catalog.js?v=18';
+import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=13';
+import {setupModelBrowser} from './model-browser.js?v=18';
 import {createPreviewLoader} from './preview-loader.js?v=1';
-import {modelPrices} from './model-prices.js?v=7';
+import {modelPrices} from './model-prices.js?v=8';
 import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=20';
 import {hatPrices} from './hat-prices.js?v=3';
 import {weapons} from './weapon-catalog.js?v=8';

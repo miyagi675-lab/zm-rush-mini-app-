@@ -1,4 +1,4 @@
-import {playerNamePairs} from './player-catalog.js?v=13';
+import {playerNamePairs} from './player-catalog.js?v=14';
 const pairs=`Маленькие скины|Small skins
 Оружие|Weapons
 Поиск оружия|Search weapons
