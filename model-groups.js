@@ -232,5 +232,5 @@ export const modelGroups=[
  }
 ];
 export const modelGroupById=new Map(modelGroups.filter(group=>!group.collection).flatMap(group=>group.models.map(id=>[id,group])));
-const updatedPreviews=new Set(['gign','dobby','p_hatake']);
+const updatedPreviews=new Set(['gign','dobby','p_hatake','p_chick']);
 export const modelPreview=id=>'assets/player-previews-'+(updatedPreviews.has(id)?'v2/':'v1/')+id+'.webp';
