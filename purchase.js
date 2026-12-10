@@ -28,7 +28,7 @@ export function productPrice(price, type) {
   return period ? amount + ' / ' + period : amount;
 }
 
-export function setupPurchase(getProducts, isBusy, catalogProducts) {
+export function setupPurchase(getProducts, isBusy, catalogProducts, {suspendedTypes = []} = {}) {
   const dialog = document.getElementById('cart-dialog');
   const items = document.getElementById('cart-items');
   const totals = document.getElementById('cart-totals');
@@ -120,9 +120,16 @@ export function setupPurchase(getProducts, isBusy, catalogProducts) {
     choices.set(type, button);
   }
 
+  function savedCartRefs() {
+    try {
+      const refs = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(refs) ? refs : [];
+    } catch { return []; }
+  }
+
   function loadCart() {
     try {
-      return restoreCart(JSON.parse(localStorage.getItem(storageKey) || '[]'), catalogProducts);
+      return restoreCart(savedCartRefs(), catalogProducts);
     } catch {
       return [];
     }
@@ -130,7 +137,10 @@ export function setupPurchase(getProducts, isBusy, catalogProducts) {
 
   function saveCart() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(cart.map(({type, id}) => ({type, id}))));
+      const suspended = suspendedTypes.length
+        ? savedCartRefs().filter(ref => suspendedTypes.includes(ref?.type))
+        : [];
+      localStorage.setItem(storageKey, JSON.stringify([...cart.map(({type, id}) => ({type, id})), ...suspended]));
     } catch {}
     renderCart();
     refresh();

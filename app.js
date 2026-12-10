@@ -1,8 +1,8 @@
-import {productPrice,setupPurchase} from './purchase.js?v=17';
+import {productPrice,setupPurchase} from './purchase.js?v=18';
 import {english} from './language.js?v=31';
 import {entries,playerModels} from './catalog.js?v=19';
 import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=15';
-import {setupModelBrowser} from './model-browser.js?v=20';
+import {setupModelBrowser} from './model-browser.js?v=21';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {modelPrices} from './model-prices.js?v=9';
 import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=20';
@@ -12,6 +12,7 @@ import {motionDefinitions,resolveMotion,applyMotionPose,advanceMotionClock} from
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
 
 const $=id=>document.getElementById(id);
+const weaponsEnabled = document.documentElement.dataset.weaponsEnabled !== 'false';
 const categories={heroes:'ПЕРСОНАЖ',animals:'ЗВЕРИ',other:'ДРУГОЕ'};
 const fittedHats=new Map();
 const playerCache=new Map();
@@ -75,6 +76,7 @@ let reducedPreviewQuality = false;
 const motionSelect = $('motion');
 const motionGroups = new Map();
 for (const definition of motionDefinitions) {
+  if (!weaponsEnabled && ['aim','shoot','reload'].includes(definition.id)) continue;
   let group = motionGroups.get(definition.group);
   if (!group) {
     group = document.createElement('optgroup');
@@ -131,8 +133,8 @@ const purchase = setupPurchase(() => {
 }, () => selectionBusy || !ready, [
   ...playerModels.map(modelProduct),
   ...entries.map(hatProduct),
-  ...weapons.map(weaponProduct),
-]);
+  ...(weaponsEnabled ? weapons.map(weaponProduct) : []),
+], {suspendedTypes: weaponsEnabled ? [] : ['weapon']});
 
 function connectTelegram() {
   const telegram = window.Telegram?.WebApp;
@@ -347,7 +349,7 @@ async function selectLook(entry,nextBody={},writeSlot=true,parts=entry ? [entry]
  }finally{if(isCurrent()){$('loading').hidden=!retryPreview;setBusy(false);}}
 }
 async function selectWeapon(entry, purchaseWeapon = true) {
-  if (!ready || selectionBusy) return false;
+  if (!weaponsEnabled || !ready || selectionBusy) return false;
   if (entry?.id === equippedWeapon?.id) {
     purchase.refresh(entry && purchaseWeapon ? 'weapon' : undefined);
     return true;
@@ -677,7 +679,7 @@ async function restoreLook(notify = true) {
   const parts = savedParts(look);
   const savedBody = look.body && typeof look.body === 'object' && !Array.isArray(look.body) ? look.body : {};
   if (!await selectLook(parts.at(-1),savedBody,false,parts)) return;
-  if (!await selectWeapon(weapons.find(entry=>entry.id === look.weaponId) || null,false)) return;
+  if (weaponsEnabled && !await selectWeapon(weapons.find(entry=>entry.id === look.weaponId) || null,false)) return;
   if (notify) toast('Образ восстановлен.');
 }
 $('retry-model').onclick = () => { if (!selectionBusy) return retryPreview?.(); };
@@ -700,7 +702,7 @@ $('slot-a').onclick=()=>chooseSlot('a');$('slot-b').onclick=()=>chooseSlot('b');
 $('restore-look').hidden=!savedLook;
 $('restore-look').onclick=()=>restoreLook();
 $('save').onclick=()=>{
-  const look = {playerId:player.id,id:null,body,...savedOutfit(),weaponId:equippedWeapon?.id||null};
+  const look = {playerId:player.id,id:null,body,...savedOutfit(),weaponId:(weaponsEnabled ? equippedWeapon?.id : savedLook?.weaponId) || null};
   if (writeJSON('zm-rush-look',look)) {
     savedLook=look;
     $('restore-look').hidden=false;
@@ -716,10 +718,12 @@ document.addEventListener('keydown',e=>{
 document.querySelectorAll('[data-total]').forEach(el=>el.textContent=entries.length);
 refreshSlots();syncFilters();renderCatalog();
 const initialTab = new URLSearchParams(location.search).get('tab');
-modelBrowser=setupModelBrowser({models:playerModels,selectedId:player.id,english,isReady:()=>sceneAvailable&&Boolean(ct),isSceneAvailable:()=>sceneAvailable,onChoose:choosePlayer,initialTab,
+modelBrowser=setupModelBrowser({models:playerModels,selectedId:player.id,english,isReady:()=>sceneAvailable&&Boolean(ct),isSceneAvailable:()=>sceneAvailable,onChoose:choosePlayer,initialTab,weaponsEnabled,
  priceLabel: model => productPrice(modelPrices[model.id]),
  createCartButton: model => purchase.createCartButton(modelProduct(model))});
-const syncWeapons = setupWeaponBrowser(selectWeapon, entry => purchase.createCartButton(weaponProduct(entry)));
+const syncWeapons = weaponsEnabled
+  ? setupWeaponBrowser(selectWeapon, entry => purchase.createCartButton(weaponProduct(entry)))
+  : () => {};
 setBusy(false);
 const studio = $('viewport').closest('.studio');
 const toolsPanel = $('look-tools');
@@ -790,7 +794,7 @@ async function loadGraphics() {
   if (T) return;
   const [three,orbit,mdl,weapons] = await Promise.all([
     import('./vendor/three.module.js'), import('./vendor/OrbitControls.js'),
-    import('./mdl.js?v=9'), import('./weapon-fit.js?v=2'),
+    import('./mdl.js?v=9'), weaponsEnabled ? import('./weapon-fit.js?v=2') : {},
   ]);
   T = three;
   OrbitControls = orbit.OrbitControls;

@@ -9,7 +9,7 @@ const cardStatus = {
  available: 'Смотреть в 3D',
 };
 
-export function setupModelBrowser({models,selectedId,onChoose,english,isReady=()=>true,isSceneAvailable=()=>true,initialTab=null,createCartButton,priceLabel=()=>''}){
+export function setupModelBrowser({models,selectedId,onChoose,english,isReady=()=>true,isSceneAvailable=()=>true,initialTab=null,weaponsEnabled=true,createCartButton,priceLabel=()=>''}){
  const $=id=>document.getElementById(id),byId=new Map(models.map(m=>[m.id,m]));
  const searchById=new Map(models.map(model=>[
   model.id, normalizeCatalogSearch([model.name,model.nameEn||english(model.name),model.id].join(' ')),
@@ -21,8 +21,13 @@ export function setupModelBrowser({models,selectedId,onChoose,english,isReady=()
  let recent=(Array.isArray(savedRecent)?savedRecent:[]).filter(id=>byId.has(id)),category='all',busy=false,pending=null,rendered=false;
  const list=$('model-items'),search=$('model-search'),filters=$('model-filters'),sort=$('model-sort');
  const loadModelPreviews = createPreviewLoader();
- const tabs = ['hats','models','weapons'];
- const grids = {hats:$('items'),models:list,weapons:$('weapon-items')};
+ const tabs = weaponsEnabled ? ['hats','models','weapons'] : ['hats','models'];
+ if (weaponsEnabled) $('tab-weapons').hidden = false;
+ else {
+  $('tab-weapons').remove();
+  $('weapons-panel').remove();
+ }
+ const grids = {hats:$('items'),models:list,...(weaponsEnabled ? {weapons:$('weapon-items')} : {})};
  let activeTab = 'hats';
  const displayName=model=>document.documentElement.lang==='en'?(model.nameEn||english(model.name)):model.name;
  function button(text,fn){const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=fn;return el;}
@@ -169,6 +174,6 @@ export function setupModelBrowser({models,selectedId,onChoose,english,isReady=()
  for(const grid of Object.values(grids))grid.addEventListener('scroll',scheduleScrollUpdate,{passive:true});
  topButton.onclick=()=>{for(const grid of Object.values(grids))grid.scrollTop=0;window.scrollTo({top:0,behavior:'auto'});document.querySelector('.brand').focus({preventScroll:true});updateBackToTop();};
  const savedTab = read('zm-rush-catalog-tab','hats');
- showTab(tabs.includes(initialTab) ? initialTab : tabs.includes(savedTab) ? savedTab : 'hats',false,false);
+ showTab(tabs.includes(initialTab) ? initialTab : initialTab === 'weapons' ? 'hats' : tabs.includes(savedTab) ? savedTab : 'hats',false,false);
  return {setBusy,setSelected};
 }

@@ -53,16 +53,25 @@ const defaultModel = /\/assets\/(?:(?:web-v2|player-motion-v1|player-fast-v1)\/)
 const motionOnly = process.argv.includes('--motion-only');
 const weaponFitOnly = process.argv.includes('--weapon-fit-only');
 const telegramOnly = process.argv.includes('--telegram-only');
+const hiddenWeaponsOnly = process.argv.includes('--hidden-weapons-only');
 const motionWidth = Number(process.argv.find(arg => arg.startsWith('--motion-width='))?.split('=')[1]);
 let browser;
 
-async function newPage(width, height) {
+async function newPage(width, height, {enableWeapons = true} = {}) {
   const context = await browser.newContext({viewport: {width, height}});
   // Keep the test offline apart from the local site. Receipt of a Telegram URL
   // is sufficient, so the test never contacts the seller or opens an app.
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin) return route.continue();
+    if (url.origin === origin) {
+      // Keep testing the dormant catalog without enabling it on the deployed site.
+      if (enableWeapons && url.pathname === mount && route.request().isNavigationRequest()) {
+        return route.fetch().then(async response => route.fulfill({
+          response, body: (await response.text()).replace('data-weapons-enabled="false"', 'data-weapons-enabled="true"'),
+        }));
+      }
+      return route.continue();
+    }
     if (url.href === 'https://telegram.org/js/telegram-web-app.js') {
       return route.fulfill({
         contentType: 'text/javascript',
@@ -667,13 +676,50 @@ async function assertTelegramBoot() {
   }
 }
 
+async function assertWeaponsHidden() {
+  for (const width of [390, 1280]) {
+    const {page, context, errors} = await newPage(width, 844, {enableWeapons:false});
+    try {
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('weapons-hidden-test')) return;
+        sessionStorage.setItem('weapons-hidden-test', '1');
+        localStorage.setItem('zm-rush-catalog-tab', JSON.stringify('weapons'));
+        localStorage.setItem('zm-rush-motion', JSON.stringify('shoot'));
+        localStorage.setItem('zm-rush-cart', JSON.stringify([{type:'weapon',id:'ak-47-dollar'}]));
+      });
+      const weaponRequests = [];
+      page.on('request', request => {
+        if (/assets\/weapons-|weapon-fit\.js/.test(request.url())) weaponRequests.push(request.url());
+      });
+      await page.goto(origin + mount + '?tab=weapons');
+      await page.locator('#tab-hats[aria-selected="true"]').waitFor();
+      assert.equal(await page.locator('#tab-weapons,#weapons-panel').count(), 0);
+      assert.equal(await page.locator('#motion option:is([value="aim"],[value="shoot"],[value="reload"])').count(), 0);
+      assert.equal(await page.locator('#items article').count(), 117);
+      await page.locator('#tab-models').click();
+      assert.equal(await page.locator('#model-items article').count(), playerModels.length);
+      await page.locator('#tab-models').press('ArrowRight');
+      assert.equal(await page.locator('#tab-hats').getAttribute('aria-selected'), 'true');
+      await page.locator('#items .card-cart-button').first().click();
+      assert.equal(await page.locator('[data-cart-item^="weapon:"]').count(), 0);
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('zm-rush-cart')));
+      assert(saved.some(item => item.type === 'hat') && saved.some(item => item.type === 'weapon'));
+      assert.deepEqual(weaponRequests, []);
+      assert.deepEqual(errors, []);
+    } finally {await context.close();}
+  }
+}
+
 try {
   browser = await chromium.launch({
     executablePath: process.env.MINI_APP_CHROMIUM || undefined,
     headless: true,
     args: ['--use-gl=angle', '--use-angle=swiftshader'],
   });
-  if (telegramOnly) {
+  if (hiddenWeaponsOnly) {
+    await assertWeaponsHidden();
+    console.log('The live configuration exposes only hats and models.');
+  } else if (telegramOnly) {
     await assertTelegramBoot();
     console.log('Focused Telegram SDK browser smoke passed: pending, late, blocked and failed SDK.');
   } else if (weaponFitOnly) {
@@ -683,6 +729,7 @@ try {
     await assertMotionPages();
     console.log('Focused motion browser smoke passed.');
   } else {
+  await assertWeaponsHidden();
   await assertWeaponFitting();
   await assertCostumeFitting();
   await assertTelegramBoot();
