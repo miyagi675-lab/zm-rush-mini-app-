@@ -17,6 +17,7 @@ export const modelGroups=[
    "p2_jerry_small",
    "p2_panther_small",
    "p2_small_gangle",
+   "zmr_shrek_small",
    "oiia_cat"
   ]
  },
@@ -192,6 +193,7 @@ export const modelGroups=[
    "p_spongebob",
    "p_terror1",
    "p_uk_shrek",
+   "zmr_shrek_small",
    "p_urban",
    "p_urban1",
    "p_urban3",

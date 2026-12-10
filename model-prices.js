@@ -182,5 +182,6 @@ export const modelPrices = Object.freeze({
   xmastree: monthly(10),
   lt_winter: monthly(10),
   slushy_soldier: monthly(15),
+  zmr_shrek_small: monthly(30),
   oiia_cat: monthly(250),
 });

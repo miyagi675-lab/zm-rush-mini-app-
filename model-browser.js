@@ -1,4 +1,4 @@
-import {modelGroups,modelGroupById,modelPreview} from './model-groups.js?v=8';
+import {modelGroups,modelGroupById,modelPreview} from './model-groups.js?v=9';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
 

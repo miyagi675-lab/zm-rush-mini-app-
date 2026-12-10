@@ -1016,6 +1016,14 @@ export const extraPlayerModels=[
   "nameEn": "Shrek"
  },
  {
+  "id": "zmr_shrek_small",
+  "name": "Маленький Шрек",
+  "nameEn": "Small Shrek",
+  "file": "players-v1/zmr_shrek_small.mdl",
+  "hatScale": { "head": 0.80714, "body": 0.55367 },
+  "previewHeight": 62
+ },
+ {
   "id": "p_urban",
   "name": "Шериф Вуди",
   "file": "players-v1/p_urban.mdl",
