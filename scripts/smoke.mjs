@@ -500,7 +500,7 @@ async function assertCatalogWithoutTelegram(page, manualLanguage = true) {
   await loadOk(page);
   assert.equal(await page.evaluate(() => window.Telegram), undefined);
   await page.locator('#search').fill('Bunny');
-  assert.equal(await page.locator('#items article').count(), 1);
+  assert.deepEqual(await page.locator('#items article').evaluateAll(cards => cards.map(card => card.dataset.id)), ['bunny', 'hants_07_bunny']);
   await addFromCard(page, page.locator('[data-id="bunny"]'), 'Заяц', 1);
   await page.locator('#tab-models').click();
   await page.locator('#model-search').fill('Dobby');
