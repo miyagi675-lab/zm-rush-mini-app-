@@ -3,7 +3,7 @@ import {copyFile, lstat, mkdir, readdir, writeFile} from 'node:fs/promises';
 import {dirname, resolve, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {modelAssetPaths} from '../asset-loader.js';
-import {entries, playerModels} from '../catalog.js';
+import {entries, hatFile, hatPreview, playerModels} from '../catalog.js';
 import {modelPreview} from '../model-groups.js';
 import {weapons} from '../weapon-catalog.js';
 
@@ -32,7 +32,7 @@ function addModel(file, preview) {
   add(preview);
 }
 
-for (const {id} of entries) addModel('hats/' + id + '.mdl', 'assets/previews-v2/' + id + '.webp');
+for (const entry of entries) addModel(hatFile(entry), hatPreview(entry));
 for (const {id, file} of playerModels) addModel(file, modelPreview(id));
 for (const {id} of weapons) addModel('weapons-v1/' + id + '.mdl', 'assets/weapons-v1/' + id + '.webp');
 

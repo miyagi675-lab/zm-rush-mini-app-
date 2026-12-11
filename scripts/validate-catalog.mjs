@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
-import {entries, playerModels} from '../catalog.js';
+import {costumeVariants, entries, hatFile, hatPreview, playerModels, resolveHat} from '../catalog.js';
 import {parseMDL, disposeMDL} from '../mdl.js';
 import {modelAssets} from '../model-assets.js';
 import {modelGroups, modelPreview} from '../model-groups.js';
@@ -105,7 +105,18 @@ for (const [id, price] of Object.entries(modelPrices)) {
 }
 
 for (const item of entries) {
-  await validateItem('hats/' + item.id + '.mdl', 'assets/previews-v2/' + item.id + '.webp');
+  await validateItem(hatFile(item), hatPreview(item));
+}
+const packedCostumes = modelAssets[hatFile(costumeVariants[0])] || hatFile(costumeVariants[0]) + '.gz';
+const costumeBytes = gunzipSync(await readFile(new URL('assets/' + packedCostumes, site)));
+const costumeData = costumeBytes.buffer.slice(costumeBytes.byteOffset, costumeBytes.byteOffset + costumeBytes.byteLength);
+for (const entry of costumeVariants) {
+  const part = parseMDL(costumeData, null, 0, {0:entry.variantIndex});
+  try {
+    assert.equal(part.userData.variants[0]?.names[entry.variantIndex], entry.variantName);
+    assert(part.userData.triangles > 0);
+    assert.equal(resolveHat({id:entry.assetId,body:{0:entry.variantIndex}}), entry);
+  } finally {disposeMDL(part);}
 }
 for (const model of playerModels) {
   await validateItem(model.file, modelPreview(model.id));

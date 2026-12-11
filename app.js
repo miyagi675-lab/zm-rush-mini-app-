@@ -1,6 +1,6 @@
 import {productPrice,setupPurchase} from './purchase.js?v=18';
-import {english} from './language.js?v=31';
-import {entries,playerModels} from './catalog.js?v=20';
+import {english} from './language.js?v=32';
+import {costumePackId,costumePackName,costumeVariants,entries,hatFile,hatPreview,playerModels,resolveHat} from './catalog.js?v=21';
 import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=15';
 import {setupModelBrowser} from './model-browser.js?v=21';
 import {createPreviewLoader} from './preview-loader.js?v=1';
@@ -36,7 +36,7 @@ function ensureHead(model, attachment) {
 }
 function trimPlayers(){for(const [id,model] of playerCache){if(playerCache.size<=2)break;if(id===player.id)continue;playerCache.delete(id);disposeMDL(model);for(const [key,look] of fittedHats)if(key.startsWith(id+':')){fittedHats.delete(key);disposeMDL(look);}}}
 function fittedHat(entry,nextBody,model=player){const key=model.id+':'+entry.id+':'+JSON.stringify(nextBody);const cached=fittedHats.get(key);if(cached){fittedHats.delete(key);fittedHats.set(key,cached);}return {key,cached};}
-function hatScaleFor(model,entry){const override=model.hatScaleOverrides?.[entry.id];if(override===undefined)return model.hatScale;const base=typeof model.hatScale==='number'?{head:model.hatScale,body:model.hatScale}:model.hatScale;return {...base,...(typeof override==='number'?{head:override}:override)};}
+function hatScaleFor(model,entry){const override=model.hatScaleOverrides?.[entry.assetId || entry.id];if(override===undefined)return model.hatScale;const base=typeof model.hatScale==='number'?{head:model.hatScale,body:model.hatScale}:model.hatScale;return {...base,...(typeof override==='number'?{head:override}:override)};}
 function trimHats(){for(const [key,value] of fittedHats){if(fittedHats.size<=8)break;if(!hatMeshes.includes(value)){fittedHats.delete(key);disposeMDL(value);}}}
 function weaponBytes(model) {
  let bytes=0;
@@ -61,7 +61,7 @@ function writeJSON(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
 const storedFavorites = readJSON('zm-rush-favorites', []);
-const favorites = new Set(Array.isArray(storedFavorites) ? storedFavorites : []);
+const favorites = new Set(Array.isArray(storedFavorites) ? storedFavorites.flatMap(id=>id===costumePackId ? costumeVariants.map(entry=>entry.id) : [id]) : []);
 const storedSlots = readJSON('zm-rush-slots', null);
 const slots = { a: storedSlots?.a ?? null, b: storedSlots?.b ?? null };
 let savedLook = readJSON('zm-rush-look', null);
@@ -118,6 +118,7 @@ const costumeGroups = [
 ];
 const costumeFor = id => costumeGroups.find(group => group.ids.includes(id));
 function hatProduct(entry) {
+  if (entry.assetId === costumePackId) return {id:costumePackId,name:costumePackName,nameEn:english(costumePackName),type:'hat',price:hatPrices[costumePackId]};
   const costume = costumeFor(entry.id);
   const {id, name} = costume || entry;
   return {id, name, nameEn: english(name), type: 'hat', price: hatPrices[id], partIds: costume?.ids};
@@ -168,7 +169,7 @@ function pickLook(entry) {
  return selectLook(parts.at(-1), {}, true, parts);
 }
 function savedParts(look) {
- const entry = entries.find(part => part.id === look?.id);
+ const entry = resolveHat(look);
  const group = costumeFor(entry?.id);
  if (!group || !Array.isArray(look?.ids)) return entry ? [entry] : [];
  return [...new Set([...look.ids.filter(id => group.ids.includes(id) && id !== entry.id),entry.id])]
@@ -182,19 +183,19 @@ function syncSelection(){for(const card of $('items').children){const selected=w
 const loadHatPreviews = createPreviewLoader();
 function renderCatalog(){
  const term=normalizeCatalogSearch($('search').value);
- const visible=entries.filter(e=>(filter==='all'||filter==='favorites'||e.category===filter)&&(!term||normalizeCatalogSearch(e.name+' '+english(e.name)+' '+e.id).includes(term))&&(filter!=='favorites'||favorites.has(e.id)));
+ const visible=entries.filter(e=>(filter==='all'||filter==='favorites'||e.category===filter)&&(!term||normalizeCatalogSearch(e.name+' '+(e.nameEn || english(e.name))+' '+e.id+' '+(e.aliases || '')+(e.assetId === costumePackId ? ' '+costumePackId+' '+costumePackName+' '+english(costumePackName) : '')).includes(term))&&(filter!=='favorites'||favorites.has(e.id)));
  $('items').replaceChildren();$('count').textContent=filter==='favorites'?visible.length+' избранных':visible.length+' / '+entries.length;
  $('empty').hidden=!!visible.length;$('empty').textContent=filter==='favorites'?'Добавь понравившиеся модели звёздочкой.':'Ничего не нашли. Попробуй другое название.';
  for(const e of visible){
   const card=document.createElement('article');card.className='item'+(wearing(e.id)?' selected':'');card.dataset.id=e.id;
   const pick=document.createElement('button');pick.className='item-pick';pick.setAttribute('aria-label','Примерить: '+e.name);pick.setAttribute('aria-pressed',String(wearing(e.id)));
   pick.disabled = !ready;
-  const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.width=256;img.height=256;img.dataset.preview='assets/previews-v2/'+e.id+'.webp';
+  const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.width=256;img.height=256;img.dataset.preview=hatPreview(e);
   const name=document.createElement('span');name.className='item-name';name.textContent=e.name;
   const category=document.createElement('span');category.className='item-type';category.textContent=categories[e.category];
-  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=(costumeFor(e.id) ? 'Комплект · ' : '') + productPrice(hatProduct(e).price, 'hat');
+  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=(e.assetId === costumePackId ? 'В наборе · ' : costumeFor(e.id) ? 'Комплект · ' : '') + productPrice(hatProduct(e).price, 'hat');
   if (costumeFor(e.id)) category.textContent = costumeFor(e.id).name + ' · часть комплекта';
-  pick.append(img,name,category,price);pick.onclick=()=>pickLook(e);pick.onpointerenter=pick.onfocus=()=>{if(ready)prefetchModel('hats/'+e.id+'.mdl');};
+  pick.append(img,name,category,price);pick.onclick=()=>pickLook(e);pick.onpointerenter=pick.onfocus=()=>{if(ready)prefetchModel(hatFile(e));};
   const fav=document.createElement('button');fav.className='favorite';fav.textContent=favorites.has(e.id)?'★':'☆';fav.title=favorites.has(e.id)?'Убрать из избранного':'Добавить в избранное';fav.setAttribute('aria-label',fav.title);fav.setAttribute('aria-pressed',String(favorites.has(e.id)));
   fav.onclick=()=>{
     const wasFocused = document.activeElement === fav;
@@ -242,7 +243,7 @@ function frame(close=false){
  invalidatePreview();
 }
 function setView(value){cameraView=value;document.querySelectorAll('[data-view]').forEach(b=>{const selected=b.dataset.view===value;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});frame(isClose());}
-function refreshSlots(){for(const key of ['a','b']){const button=$('slot-'+key),look=slots[key];button.setAttribute('aria-pressed',String(activeSlot===key));button.querySelector('span').textContent=look?.name||'Без шапки';}}
+function refreshSlots(){for(const key of ['a','b']){const button=$('slot-'+key),look=slots[key];button.setAttribute('aria-pressed',String(activeSlot===key));button.querySelector('span').textContent=(look?.id === costumePackId ? resolveHat(look)?.name : look?.name)||'Без шапки';}}
 function setBusy(value) {
   selectionBusy = value;
   $('save').disabled = value || !ready;
@@ -261,7 +262,7 @@ function refreshPreviewPrices() {
   const prices = $('studio-prices');
   const modelPrice = modelPrices[player.id] ? productPrice(modelPrices[player.id]) : '';
   const weaponPrice = equippedWeapon ? 'Оружие · ' + weaponPriceLabel : '';
-  const hatPrice = current ? (costumeFor(current.id) ? 'Комплект · ' : 'Шапка · ') + productPrice(hatProduct(current).price, 'hat') : '';
+  const hatPrice = current ? (current.assetId === costumePackId ? 'В наборе · ' : costumeFor(current.id) ? 'Комплект · ' : 'Шапка · ') + productPrice(hatProduct(current).price, 'hat') : '';
   for (const [id, label] of [['model-price', modelPrice], ['weapon-price', weaponPrice], ['hat-price', hatPrice]]) {
     const badge = $(id);
     badge.textContent = label;
@@ -308,8 +309,8 @@ async function fitParts(parts, nextBody, target, model, isCurrent, onProgress) {
    const {key,cached} = fittedHat(entry,nextBody,model);
    let mesh = cached;
    if (!mesh) {
-     mesh = await loadPreviewModel('hats/'+entry.id+'.mdl',
-       data=>parseMDL(data,target.userData.bones,0,nextBody,hatScaleFor(model,entry),{...indexedMesh,accessoryId:entry.id}),
+     mesh = await loadPreviewModel(hatFile(entry),
+       data=>parseMDL(data,target.userData.bones,0,entry.variantIndex === undefined ? nextBody : {0:entry.variantIndex},hatScaleFor(model,entry),{...indexedMesh,accessoryId:entry.assetId || entry.id}),
        {onProgress},isCurrent);
      if (!mesh) return null;
      fittedHats.set(key,mesh);
@@ -335,8 +336,8 @@ async function selectLook(entry,nextBody={},writeSlot=true,parts=entry ? [entry]
   if(!meshes || !isCurrent())return false;
   replaceHats(meshes);equippedParts=parts;current=entry || null;body=nextBody;
   refreshPreviewPrices();
-  $('selected-name').textContent=outfitName(parts);$('detail-name').textContent=entry?.name||player.name;$('detail-file').textContent=entry?entry.id+'.mdl · '+player.name:'Модель '+player.name;$('variants').replaceChildren();
-  for(const variant of hatMeshes.at(-1)?.userData.variants||[]){const label=document.createElement('label');label.textContent='Вариант';const select=document.createElement('select');variant.names.forEach((name,index)=>{const option=document.createElement('option');option.value=index;option.textContent=name;select.append(option);});select.value=body[variant.part]||0;select.onchange=()=>selectLook(current,{...body,[variant.part]:Number(select.value)},true);label.append(select);$('variants').append(label);}
+  $('selected-name').textContent=outfitName(parts);$('detail-name').textContent=entry?.name||player.name;$('detail-file').textContent=entry?hatFile(entry).split('/').at(-1)+' · '+player.name:'Модель '+player.name;$('variants').replaceChildren();
+  for(const variant of (entry?.variantIndex === undefined ? hatMeshes.at(-1)?.userData.variants : []) || []){const label=document.createElement('label');label.textContent='Вариант';const select=document.createElement('select');variant.names.forEach((name,index)=>{const option=document.createElement('option');option.value=index;option.textContent=name;select.append(option);});select.value=body[variant.part]||0;select.onchange=()=>selectLook(current,{...body,[variant.part]:Number(select.value)},true);label.append(select);$('variants').append(label);}
   if(writeSlot){slots[activeSlot]=savedOutfit();writeJSON('zm-rush-slots',slots);}
   refreshSlots();syncSelection();purchase.refresh(entry && writeSlot ? 'hat' : undefined);toast('');performance.measure('zm-rush:accessory-ready',{start:started});
   try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch {}
@@ -637,7 +638,7 @@ async function choosePlayer(id,initial=false,download){
   updateAnimation(0);
   frame(isClose());$('model-label').textContent=player.name;
   refreshPreviewPrices();
-  $('detail-name').textContent=current?.name||player.name;$('detail-file').textContent=current?current.id+'.mdl · '+player.name:'Модель '+player.name;
+  $('detail-name').textContent=current?.name||player.name;$('detail-file').textContent=current?hatFile(current).split('/').at(-1)+' · '+player.name:'Модель '+player.name;
   writeJSON('zm-rush-player',player.id);
   performance.measure('zm-rush:model-ready',{start:started});
   modelBrowser?.setSelected(player.id,!initial);

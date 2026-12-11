@@ -221,7 +221,20 @@ const pairs=`Маленькие скины|Small skins
 Полярный костюм|Polar costume
 Костюм лучника|Archer costume
 Костюм снеговика|Snowman costume
+В наборе · |Included in set · 
 часть комплекта|set piece
+Штурмовик|Stormtrooper
+Муха|Fly
+Даффи Дак · костюм|Daffy Duck costume
+Билли · Пила|Billy · Saw
+Кролик|Rabbit
+Плащ Супермена|Superman cape
+Багз Банни · костюм|Bugs Bunny costume
+Буррито|Burrito
+Щит Капитана Америки|Captain America shield
+Корова · костюм|Cow costume
+Крокодил Гена · костюм|Gena the Crocodile costume
+Ангел Nike|Angel Nike
 Алкаш|Drunkard
 Бэтмен|Batman
 Заяц|Bunny

@@ -695,7 +695,10 @@ async function assertWeaponsHidden() {
       await page.locator('#tab-hats[aria-selected="true"]').waitFor();
       assert.equal(await page.locator('#tab-weapons,#weapons-panel').count(), 0);
       assert.equal(await page.locator('#motion option:is([value="aim"],[value="shoot"],[value="reload"])').count(), 0);
-      assert.equal(await page.locator('#items article').count(), 104);
+      assert.equal(await page.locator('#items article').count(), 115);
+      await page.locator('#search').fill('hants_11_items');
+      assert.equal(await page.locator('#items article').count(), 12);
+      await page.locator('#search').fill('');
       const removedHatIds = ["n_gaarahead","n_itachihead","n_kakashihead","n_kibahead","n_kisamehead","n_mod_anbu","n_mod_anbu2","n_mod_anbu3","n_mod_anbu4","n_mod_anbu5","n_mod_haku","n_mod_naruto","n_mod_tielk"];
       const visibleHatIds = await page.locator('#items article').evaluateAll(cards => cards.map(card => card.dataset.id));
       assert(removedHatIds.every(id => !visibleHatIds.includes(id)));

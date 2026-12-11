@@ -1,4 +1,32 @@
 import {extraPlayerModels,featuredPlayerModels} from './player-catalog.js?v=15';
+export const costumePackId = 'hants_11_items';
+export const costumePackName = 'Набор костюмов · 12 вариантов';
+export const costumeVariants = [
+  ["01_clone", "Штурмовик", "Stormtrooper", "clone клон"],
+  ["02_moucha", "Муха", "Fly", "moucha insect"],
+  ["03_daffi", "Даффи Дак · костюм", "Daffy Duck costume", "duffy daffi даффи"],
+  ["04_pilla", "Билли · Пила", "Billy · Saw", "pilla маска"],
+  ["05_rabbit", "Кролик", "Rabbit", "кролик rabbit"],
+  ["06_supermancape", "Плащ Супермена", "Superman cape", "supermancape"],
+  ["07_bunny", "Багз Банни · костюм", "Bugs Bunny costume", "заяц кролик bunny"],
+  ["08_burito", "Буррито", "Burrito", "burito бурито"],
+  ["09_captanshit", "Щит Капитана Америки", "Captain America shield", "captanshit"],
+  ["10_cow", "Корова · костюм", "Cow costume", "cow"],
+  ["11_gena", "Крокодил Гена · костюм", "Gena the Crocodile costume", "gena"],
+  ["12_angel_nike", "Ангел Nike", "Angel Nike", "angel nike ангел найк"],
+].map(([variantName,name,nameEn,aliases],variantIndex) => ({
+  id:'hants_'+variantName, name, nameEn, aliases, category:'other',
+  variantIndex, variantName, assetId:costumePackId,
+}));
+export const hatFile = entry => 'hats/'+(entry.assetId || entry.id)+'.mdl';
+export const hatPreview = entry => 'assets/previews-v2/'+entry.id+'.webp';
+export function resolveHat(look) {
+  if (look?.id === costumePackId) {
+    const index = Number(look.body?.[0]);
+    return costumeVariants[Number.isInteger(index) && index >= 0 && index < costumeVariants.length ? index : 0];
+  }
+  return entries.find(entry => entry.id === look?.id);
+}
 export const entries=[...[['alkash','Алкаш','heroes'],['batman','Бэтмен','heroes'],['bunny','Заяц','animals'],['capitan','Капитан','heroes'],['cheburashka','Чебурашка','heroes'],['cow','Корова','animals'],['devil','Дьявол','other'],['enot','Енот','animals'],['gena','Крокодил Гена','heroes'],['genki','Генки','heroes'],['jason','Джейсон','heroes'],['knight','Рыцарь','other'],['knuckles','Наклз','heroes'],['kot','Кот','animals'],['mau5','Deadmau5','other'],['mishka','Мишка','animals'],['pantera','Пантера','animals'],['pharoah','Фараон','other'],['pony','Пони','animals'],['pony_v2','Пони · коллекция','animals'],['saw','Пила','heroes'],['scarecrow','Пугало','other'],['shine','Shine','other'],['slash','Слэш','heroes'],['sonic','Соник','heroes'],['superman','Супермен','heroes'],['terrible','Ужас','other'],['wolf','Волк','animals']],
 ["emodzi","Эмодзи","other"],
 ["farmer","Фермер","other"],
@@ -76,7 +104,7 @@ export const entries=[...[['alkash','Алкаш','heroes'],['batman','Бэтме
 ["squirrel_head", "Ушки белки", "animals"],
 ["squirrel_pelvis", "Беличий хвост", "animals"],
 ["titan_back", "Титан за спиной", "heroes"]
-].map(([id,name,category])=>({id,name,category}));
+].map(([id,name,category])=>({id,name,category})).flatMap(entry => entry.id === costumePackId ? costumeVariants : [entry]);
 export const playerModels=[
  {id:'gign',name:'CT',file:'gign.mdl',hatScale:1},
  ...featuredPlayerModels,
