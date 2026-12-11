@@ -1,6 +1,6 @@
 import {productPrice,setupPurchase} from './purchase.js?v=18';
 import {english} from './language.js?v=31';
-import {entries,playerModels} from './catalog.js?v=19';
+import {entries,playerModels} from './catalog.js?v=20';
 import {loadModel as load,prefetchModel,invalidateModel} from './asset-loader.js?v=15';
 import {setupModelBrowser} from './model-browser.js?v=21';
 import {createPreviewLoader} from './preview-loader.js?v=1';
