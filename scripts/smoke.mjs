@@ -509,7 +509,7 @@ async function assertCatalogWithoutTelegram(page, manualLanguage = true) {
   if (manualLanguage) await page.locator('[data-language="en"]').click();
   const cart = await openCart(page, '#cart-open-top');
   assert.equal(await cart.locator('[data-cart-item]').count(), 2);
-  await assertCartTotal(cart, 'USD:month', manualLanguage ? /\$38\s*\/\s*month/ : /\$38\s*\/\s*месяц/);
+  await assertCartTotal(cart, 'USD:month', manualLanguage ? /\$35\s*\/\s*month/ : /\$35\s*\/\s*месяц/);
   const href = new URL(await page.locator('#cart-checkout').getAttribute('href'));
   assert.match(href.searchParams.get('text'), manualLanguage ? /^Hello!/ : /^Здравствуйте!/);
   assert.equal(await page.evaluate(() => window.purchaseUrl), undefined);
@@ -652,7 +652,7 @@ async function assertTelegramBoot() {
       await page.keyboard.press('Escape');
       await page.locator('#tab-hats').click();
       await page.locator('[data-id="bunny"] .item-pick').click();
-      await assertPurchase(page, manualLanguage ? 'Bunny' : 'Заяц', /\$8\s*\/\s*(month|месяц)/);
+      await assertPurchase(page, manualLanguage ? 'Bunny' : 'Заяц', /\$5\s*\/\s*(month|месяц)/);
       assert.equal(await page.evaluate(() => window.telegramSmoke.calls.haptic), 1, 'Late Telegram SDK must support subsequent fitting feedback');
       assert.deepEqual(errors, []);
       assert.deepEqual(requestFailures, []);
@@ -698,6 +698,18 @@ async function assertWeaponsHidden() {
       assert.equal(await page.locator('#items article').count(), 115);
       await page.locator('#search').fill('hants_11_items');
       assert.equal(await page.locator('#items article').count(), 12);
+      const fly = page.locator('#items article[data-id="hants_02_moucha"]');
+      const stormtrooper = page.locator('#items article[data-id="hants_01_clone"]');
+      assert.equal(await fly.locator('.catalog-item-price').textContent(), '$6 / месяц');
+      assert.equal(await stormtrooper.locator('.catalog-item-price').textContent(), '$5 / месяц');
+      await addFromCard(page, fly, 'Муха', 1);
+      await addFromCard(page, stormtrooper, 'Штурмовик', 2);
+      const cart = await openCart(page, '#cart-open-bottom');
+      assert.equal(await cart.locator('[data-cart-item="hat:hants_02_moucha"]').count(), 1);
+      assert.equal(await cart.locator('[data-cart-item="hat:hants_01_clone"]').count(), 1);
+      assert.equal(await cart.locator('[data-cart-item="hat:hants_11_items"]').count(), 0);
+      await assertCartTotal(cart, 'USD:month', /\$11\s*\/\s*месяц/);
+      await page.keyboard.press('Escape');
       await page.locator('#search').fill('');
       const removedHatIds = ["n_gaarahead","n_itachihead","n_kakashihead","n_kibahead","n_kisamehead","n_mod_anbu","n_mod_anbu2","n_mod_anbu3","n_mod_anbu4","n_mod_anbu5","n_mod_haku","n_mod_naruto","n_mod_tielk"];
       const visibleHatIds = await page.locator('#items article').evaluateAll(cards => cards.map(card => card.dataset.id));
@@ -908,14 +920,14 @@ try {
       await page.locator('#quick-preview').click();
       await bunnyCard.locator('.item-pick').click();
       await page.locator('#purchase-options').waitFor({state: 'visible'});
-      await assertPurchase(page, hat, /^\$8 \/ месяц$/);
+      await assertPurchase(page, hat, /^\$5 \/ месяц$/);
       assert.equal(await page.locator('#cart-add').isEnabled(), false);
-      assert.equal(await page.locator('#hat-price').textContent(), 'Шапка · $8 / месяц');
+      assert.equal(await page.locator('#hat-price').textContent(), 'Шапка · $5 / месяц');
       await page.locator('[data-product-type="model"]').click();
       await assertPurchase(page, 'Добби', /^\$30 \/ месяц$/);
       assert.equal(await page.locator('#cart-add').isEnabled(), false, 'Choosing an added product must not enable duplicates');
       await page.locator('[data-product-type="hat"]').click();
-      await assertPurchase(page, hat, /^\$8 \/ месяц$/);
+      await assertPurchase(page, hat, /^\$5 \/ месяц$/);
       await page.locator('#tab-weapons').click();
       await page.locator('#weapon-filters [data-category="knife"]').click();
       const knifeCard = page.locator('[data-weapon-id="butterfly-knife-doppler-sapphire"]');
@@ -958,7 +970,7 @@ try {
       let cart = await openCart(page, '#cart-open-bottom');
       assert.equal(await cart.locator('[data-cart-item]').count(), 4);
       assert.equal(await cart.locator('[data-cart-total="RUB:month"]').count(), 0);
-      await assertCartTotal(cart, 'USD:month', /\$47\s*\/\s*месяц/);
+      await assertCartTotal(cart, 'USD:month', /\$44\s*\/\s*месяц/);
       await assertCartTotal(cart, 'USD:lifetime', /\$600.*навсегда/);
       await page.keyboard.press('Escape');
       assert.equal(await cart.isVisible(), false);
@@ -977,7 +989,7 @@ try {
       await assertCardCartButton(bunnyCard, hat, true);
       cart = await openCart(page, '#cart-open-top');
       assert.equal(await cart.locator('[data-cart-item]').count(), 4);
-      await assertCartTotal(cart, 'USD:month', /\$47\s*\/\s*месяц/);
+      await assertCartTotal(cart, 'USD:month', /\$44\s*\/\s*месяц/);
       assert.equal(await cart.locator('[data-cart-total="RUB:month"]').count(), 0);
       await cart.locator('[data-cart-item="hat:bunny"] [data-cart-remove]').click();
       await assertCartCount(page, 3);
@@ -1022,8 +1034,8 @@ try {
       const spanish = await draftText();
       assert.match(spanish, /^¡Hola!/);
       assert.match(spanish, /Modelo «Dobby» — \$30 \/ mes/);
-      assert.match(spanish, /Sombrero «Bunny» — \$8 \/ mes/);
-      assert.match(spanish, /\$38 \/ mes/);
+      assert.match(spanish, /Sombrero «Bunny» — \$5 \/ mes/);
+      assert.match(spanish, /\$35 \/ mes/);
       assert.doesNotMatch(spanish, /[А-Яа-яЁё]/);
       await page.keyboard.press('Escape');
       for (const [language, greeting, period] of [['ru', 'Здравствуйте!', 'месяц'], ['en', 'Hello!', 'month']]) {
@@ -1031,7 +1043,7 @@ try {
         await openCart(page, '#cart-open-top');
         const text = await draftText();
         assert(text.startsWith(greeting));
-        assert(text.includes('$38 / ' + period));
+        assert(text.includes('$35 / ' + period));
         if (language === 'en') assert.doesNotMatch(text, /[А-Яа-яЁё]/);
         await page.keyboard.press('Escape');
       }
@@ -1042,7 +1054,7 @@ try {
       await page.waitForFunction(() => localStorage.getItem('zm-rush-checkout-language') === 'fr');
       await openCart(page, '#cart-open-top');
       assert.match(await draftText(), /^Bonjour !/);
-      assert.match(await draftText(), /\$38 \/ mois/);
+      assert.match(await draftText(), /\$35 \/ mois/);
       assert.equal(await cart.locator('[data-cart-item]').count(), 2);
       assert.deepEqual(errors, []);
     } finally {await context.close();}

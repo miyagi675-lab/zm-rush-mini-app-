@@ -6,7 +6,7 @@ import {setupModelBrowser} from './model-browser.js?v=21';
 import {createPreviewLoader} from './preview-loader.js?v=1';
 import {modelPrices} from './model-prices.js?v=9';
 import {setupWeaponBrowser, weaponPrice, weaponPriceLabel} from './weapon-browser.js?v=20';
-import {hatPrices} from './hat-prices.js?v=3';
+import {hatPrices} from './hat-prices.js?v=4';
 import {weapons} from './weapon-catalog.js?v=8';
 import {motionDefinitions,resolveMotion,applyMotionPose,advanceMotionClock} from './motion.js?v=2';
 import {normalizeCatalogSearch} from './catalog-search.js?v=1';
@@ -118,10 +118,9 @@ const costumeGroups = [
 ];
 const costumeFor = id => costumeGroups.find(group => group.ids.includes(id));
 function hatProduct(entry) {
-  if (entry.assetId === costumePackId) return {id:costumePackId,name:costumePackName,nameEn:english(costumePackName),type:'hat',price:hatPrices[costumePackId]};
   const costume = costumeFor(entry.id);
   const {id, name} = costume || entry;
-  return {id, name, nameEn: english(name), type: 'hat', price: hatPrices[id], partIds: costume?.ids};
+  return {id, name, nameEn: entry.nameEn || english(name), type: 'hat', price: hatPrices[id], partIds: costume?.ids};
 }
 const weaponProduct = entry => ({...entry, type: 'weapon', price: weaponPrice});
 const purchase = setupPurchase(() => {
@@ -134,6 +133,8 @@ const purchase = setupPurchase(() => {
 }, () => selectionBusy || !ready, [
   ...playerModels.map(modelProduct),
   ...entries.map(hatProduct),
+  // Previously saved carts can still identify the former bundle. New cards order variants separately.
+  {id:costumePackId, name:costumePackName, nameEn:english(costumePackName), type:'hat', price:hatPrices[costumePackId]},
   ...(weaponsEnabled ? weapons.map(weaponProduct) : []),
 ], {suspendedTypes: weaponsEnabled ? [] : ['weapon']});
 
@@ -193,7 +194,7 @@ function renderCatalog(){
   const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.width=256;img.height=256;img.dataset.preview=hatPreview(e);
   const name=document.createElement('span');name.className='item-name';name.textContent=e.name;
   const category=document.createElement('span');category.className='item-type';category.textContent=categories[e.category];
-  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=(e.assetId === costumePackId ? 'В наборе · ' : costumeFor(e.id) ? 'Комплект · ' : '') + productPrice(hatProduct(e).price, 'hat');
+  const price=document.createElement('span');price.className='catalog-item-price';price.textContent=(costumeFor(e.id) ? 'Комплект · ' : '') + productPrice(hatProduct(e).price, 'hat');
   if (costumeFor(e.id)) category.textContent = costumeFor(e.id).name + ' · часть комплекта';
   pick.append(img,name,category,price);pick.onclick=()=>pickLook(e);pick.onpointerenter=pick.onfocus=()=>{if(ready)prefetchModel(hatFile(e));};
   const fav=document.createElement('button');fav.className='favorite';fav.textContent=favorites.has(e.id)?'★':'☆';fav.title=favorites.has(e.id)?'Убрать из избранного':'Добавить в избранное';fav.setAttribute('aria-label',fav.title);fav.setAttribute('aria-pressed',String(favorites.has(e.id)));
@@ -262,7 +263,7 @@ function refreshPreviewPrices() {
   const prices = $('studio-prices');
   const modelPrice = modelPrices[player.id] ? productPrice(modelPrices[player.id]) : '';
   const weaponPrice = equippedWeapon ? 'Оружие · ' + weaponPriceLabel : '';
-  const hatPrice = current ? (current.assetId === costumePackId ? 'В наборе · ' : costumeFor(current.id) ? 'Комплект · ' : 'Шапка · ') + productPrice(hatProduct(current).price, 'hat') : '';
+  const hatPrice = current ? (costumeFor(current.id) ? 'Комплект · ' : 'Шапка · ') + productPrice(hatProduct(current).price, 'hat') : '';
   for (const [id, label] of [['model-price', modelPrice], ['weapon-price', weaponPrice], ['hat-price', hatPrice]]) {
     const badge = $(id);
     badge.textContent = label;
