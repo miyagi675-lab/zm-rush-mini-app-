@@ -3,6 +3,7 @@
 const SELLER='https://t.me/name_f1';
 const CATALOG='https://miyagi675-lab.github.io/zm-rush-mini-app-/';
 function catalogUrl(lang,tab){const url=new URL(CATALOG);if(tab)url.searchParams.set('tab',tab);url.searchParams.set('lang',lang);return url.href;}
+const GRENADE_MODE_PRICE_USD=3;
 const GRENADE_VIDEO_REVISION='c6c12c531e2724bb5cf2a8cc77466d2b8b38b0c7';
 const GRENADE_VIDEO_SOURCE='https://raw.githubusercontent.com/miyagi675-lab/zm-rush-mini-app-/'+GRENADE_VIDEO_REVISION+'/grenade-modes.mp4';
 const GRENADE_VIDEO_PAGE='https://github.com/miyagi675-lab/zm-rush-mini-app-/blob/'+GRENADE_VIDEO_REVISION+'/grenade-modes.mp4';
@@ -156,7 +157,7 @@ export function card(id,lang='ru'){
    '<b>Специальные режимы использования гранат HE и Flash: Impact / Standard.</b>',
    '<blockquote>Режим Impact позволяет гранатам взрываться практически мгновенно после столкновения с поверхностью. Это может помочь хотя бы немного отвлечь зомби и получить тактическое преимущество в игре.</blockquote>',
    '⚠️ <b>ПРИМЕЧАНИЕ:</b> Чтобы переключать режимы HE и Flash (Impact / Standard), нажмите правую кнопку мыши.',
-   '💰 Стоимость: 9$\n📅 Срок действия: 1 месяц.',
+   '💰 Стоимость: '+GRENADE_MODE_PRICE_USD+'$\n📅 Срок действия: 1 месяц.',
    '⚠️ Пожалуйста, заранее согласуйте с продавцом условия получения привилегии.',
    'Для покупки нажмите кнопку ниже и напишите продавцу.👇',
   ].join('\n\n');
@@ -227,7 +228,7 @@ function translatedPremiumCard(id,lang,title,words){
   : id===5
    ? [reservation,'<blockquote>'+benefits.split('~').map((line,index)=>(index+1)+'. '+line).join('\n')+'</blockquote>']
    : [prefix,'<blockquote><b>[sad], [relax], [crazy]</b></blockquote>',prefixEnd];
- const term=id===1?words.term.replace('$10',()=>'$9'):annualTerm(lang,annualPrices.get(id));
+ const term=id===1?words.term.replace('$10',()=>'$'+GRENADE_MODE_PRICE_USD):annualTerm(lang,annualPrices.get(id));
  const text=['☣️ <b>ZMRush — PREMIUM</b>','👑 <b>'+title+'</b>',...blocks,term,'⚠️ '+(id===6?prefixTerms:terms),words.seller+' 👇'].join('\n\n');
  return {...view(text,[[{text:words.buy,url:SELLER}],[button(words.back,'ze:shop')]]),parse_mode:'HTML'};
 }

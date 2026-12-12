@@ -96,7 +96,7 @@ test('language command and button share the 20-language picker and persist chang
     assert.equal(calls.at(-1).body.text,home(lang).text);
     assert.equal(shop(lang).reply_markup.inline_keyboard.length,5);
     for(const {id} of privileges)assert.ok(card(id,lang).text.length);
-    for(const [id,price] of [[1,9],[5,19],[6,60]]){
+    for(const [id,price] of [[1,3],[5,19],[6,60]]){
       const premium=card(id,lang);
       assert.equal(premium.parse_mode,'HTML');
       assert.match(premium.text,/ZMRush — PREMIUM/);
@@ -121,7 +121,12 @@ test('the weapon card opens the weapon tab as a Telegram Mini App', async () => 
   assert.equal(keyboard[1][0].url, 'https://t.me/name_f1');
   assert.equal(keyboard[2][0].callback_data, 'ze:shop');
 });
-test('menu numbers the four visible privileges consecutively',()=>{assert.equal(privileges.length,7);const menu=shop().reply_markup.inline_keyboard;assert.equal(shop().text.split('\n')[0],'☣️ZMRush - shop');assert.deepEqual(menu.map(row=>row[0].callback_data),['ze:item:7','ze:item:1','ze:item:5','ze:item:6','ze:home']);assert.deepEqual(menu.slice(0,-1).map(row=>row[0].text.split('.')[0]),['1','2','3','4']);assert.match(card(7,'en').text,/1\. Double Jump/);for(let id=1;id<=7;id++){const view=card(id);assert.ok(view.text.includes(id===1?'Стоимость: 9$':id===5?'19$':id===6?'60$':'Стоимость: 10$'));assert.equal(view.reply_markup.inline_keyboard.at(-2)[0].url,'https://t.me/name_f1');}assert.match(card(7).text,/только команде Human/);assert.match(card(7).text,/Zombie эта возможность недоступна/);assert.equal(card(8),null);});
+test('menu numbers the four visible privileges consecutively',()=>{assert.equal(privileges.length,7);const menu=shop().reply_markup.inline_keyboard;assert.equal(shop().text.split('\n')[0],'☣️ZMRush - shop');assert.deepEqual(menu.map(row=>row[0].callback_data),['ze:item:7','ze:item:1','ze:item:5','ze:item:6','ze:home']);assert.deepEqual(menu.slice(0,-1).map(row=>row[0].text.split('.')[0]),['1','2','3','4']);assert.match(card(7,'en').text,/1\. Double Jump/);for(let id=1;id<=7;id++){const view=card(id);assert.ok(view.text.includes(id===1?'Стоимость: 3$':id===5?'19$':id===6?'60$':'Стоимость: 10$'));assert.equal(view.reply_markup.inline_keyboard.at(-2)[0].url,'https://t.me/name_f1');}assert.match(card(7).text,/только команде Human/);assert.match(card(7).text,/Zombie эта возможность недоступна/);assert.equal(card(8),null);});
 test('clicking double jump acknowledges callback and replaces same message',async()=>{const calls=[];await handleUpdate({callback_query:{id:'click1',from:{id:42},message:{message_id:9,chat:{id:42,type:'private'}},data:'ze:item:7'}},async(...a)=>calls.push(a));assert.deepEqual(calls.map(a=>a[0]),['answerCallbackQuery','editMessageText']);assert.equal(calls[1][1].message_id,9);assert.match(calls[1][1].text,/Двойной прыжок/);});
 test('shop start works; group messages and unrelated text do not trigger broadcasts',async()=>{const calls=[];const call=async(...a)=>calls.push(a);await handleUpdate({message:{chat:{id:42,type:'private'},text:'/shop'}},call);assert.equal(calls[0][0],'sendMessage');assert.equal(calls[0][1].reply_markup.inline_keyboard.length,5);await handleUpdate({message:{chat:{id:-10,type:'group'},text:'/shop'}},call);await handleUpdate({message:{chat:{id:42,type:'private'},text:'hello'}},call);assert.equal(calls.length,1);});
 test('unauthenticated webhook and setup cannot call Telegram',async()=>{const env={BOT_TOKEN:'12345:fake-test-token'};assert.equal((await worker.fetch(new Request('https://example.com/telegram',{method:'POST',body:'{}'}),env)).status,403);assert.equal((await worker.fetch(new Request('https://example.com/setup',{method:'POST',headers:{origin:'https://attacker.example'},body:'token=x'}),env)).status,403);assert.equal((await worker.fetch(new Request('https://example.com/setup',{method:'POST',headers:{origin:'https://example.com','content-type':'application/x-www-form-urlencoded'},body:'token=wrong'}),env)).status,403);});
+
+test('grenade modes cost three dollars for one month in Russian and English',()=>{
+  assert.match(card(1,'ru').text,/Стоимость: 3\$\n📅 Срок действия: 1 месяц\./);
+  assert.match(card(1,'en').text,/\$3[^\n]*\n[^\n]*1 month/i);
+});
